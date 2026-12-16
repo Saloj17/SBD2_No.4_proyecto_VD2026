@@ -1,0 +1,15 @@
+# Environment variables
+.env
+
+# Node / API dependencies and logs
+node_modules/
+npm-debug.log*
+*.log
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Archivos de prueba
+Archivos de carga Masiva para el Proyecto-20261216/
