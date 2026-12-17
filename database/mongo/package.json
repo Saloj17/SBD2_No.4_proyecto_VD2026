@@ -1,0 +1,14 @@
+{
+  "name": "mongo",
+  "lockfileVersion": 3,
+  "requires": true,
+  "private": true,
+  "packages": {},
+  "scripts": {
+    "cargar": "node cargar_especificaciones.js"
+  },
+  "dependencies": {
+    "csv-parse": "^5.6.0",
+    "mongodb": "^6.22.0"
+  }
+}
