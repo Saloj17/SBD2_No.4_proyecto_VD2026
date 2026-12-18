@@ -38,3 +38,48 @@
    ```bash
    ./database/postgres/load_and_verify.sh
    ```
+
+# Mongo
+## Primera vez (SOLO UNA VEZ por computadora)
+
+```powershell
+# 1. Levantar los motores
+docker compose up -d
+
+# 2. Crear y llenar las tablas de PostgreSQL
+docker exec sbd2_postgres psql -U postgres -d ecommerce_db -v ON_ERROR_STOP=1 -f /scripts/Esquema.sql
+docker exec sbd2_postgres psql -U postgres -d ecommerce_db -v ON_ERROR_STOP=1 -f /scripts/CargaMasiva.sql
+docker exec sbd2_postgres psql -U postgres -d ecommerce_db -v ON_ERROR_STOP=1 -f /scripts/Verificar.sql
+
+# 3. Cargar las especificaciones en MongoDB
+cd database\mongo
+npm install
+npm run cargar
+
+# 4. Instalar la API
+cd ..\api
+npm install
+cd ..\..
+```
+
+> **No repetir `CargaMasiva.sql`** si hay datos nuevos que quiera conservar: vacía las tablas antes de cargarlas.
+
+## Cada vez que se trabaje
+
+```powershell
+docker compose up -d
+cd database\api
+npm start
+```
+
+La API queda en `http://localhost:3000` y se detiene con `Ctrl + C`.
+
+## Servicios
+
+| Servicio | Dirección |
+|---|---|
+| PostgreSQL 17 | `localhost:5432` |
+| MongoDB 7 | `localhost:27017` |
+| Neo4j 5 | `http://localhost:7474` y `bolt://localhost:7687` |
+
+Endpoints y manejo de errores: [database/api/manual.md](database/api/manual.md).
