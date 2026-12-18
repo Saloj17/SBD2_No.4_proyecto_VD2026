@@ -18,4 +18,11 @@ const mongo = new MongoClient(
 const especificaciones = () =>
   mongo.db(env.MONGO_DB || 'ecommerce_mongo').collection('especificaciones_productos');
 
-module.exports = { pg, especificaciones };
+const neo4j = require('neo4j-driver');
+const grafo = neo4j.driver(
+  env.NEO4J_URI || 'bolt://localhost:7687',
+  neo4j.auth.basic(env.NEO4J_USER || 'neo4j', env.NEO4J_PASSWORD || 'neo4j1234'),
+  { disableLosslessIntegers: true },
+);
+
+module.exports = { pg, especificaciones, grafo };

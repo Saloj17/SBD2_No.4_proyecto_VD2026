@@ -3,7 +3,8 @@ const app = express();
 app.use(express.json());
 
 app.use('/productos', require('./routes/productos'));
-// Aquí se agregan las rutas de clientes, pedidos, pagos, sincronización y Neo4j
+app.use('/sincronizacion', require('./routes/sincronizacion'));
+app.use('/grafo', require('./routes/grafo'));
 
 // Manejo de errores de todas las rutas
 app.use((err, req, res, next) => {
@@ -11,7 +12,9 @@ app.use((err, req, res, next) => {
   // Códigos 22xxx y 23xxx de PostgreSQLen donde hay datos inválidos o restricción violada
   if (/^2[23]/.test(err.code)) return res.status(400).json({ error: err.message });
   if (err.status) return res.status(err.status).json({ error: 'Solicitud inválida' });
-  res.status(err.name?.startsWith('Mongo') ? 503 : 500).json({ error: 'Error en la base de datos o en el servidor' });
+  // 503 cuando MongoDB o Neo4j no responden
+  const caido = err.name?.startsWith('Mongo') || err.code === 'ServiceUnavailable';
+  res.status(caido ? 503 : 500).json({ error: 'Error en la base de datos o en el servidor' });
 });
 
 const puerto = process.env.PORT || 3000;

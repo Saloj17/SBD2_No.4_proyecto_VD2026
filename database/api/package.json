@@ -1,6 +1,13 @@
 {
   "name": "api-ecommerce",
   "private": true,
-  "scripts": { "start": "node src/server.js" },
-  "dependencies": { "express": "^5.1.0", "mongodb": "^6.8.0", "pg": "^8.13.0" }
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.8.0",
+    "neo4j-driver": "^5.28.3",
+    "pg": "^8.13.0"
+  }
 }
