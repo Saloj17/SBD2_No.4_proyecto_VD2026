@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import { MongoClient } from 'mongodb';
 import neo4j from 'neo4j-driver';
 import type { Especificacion } from './models/especificacion';
@@ -15,6 +15,26 @@ export const pg = new Pool({
   connectionTimeoutMillis: 5000,
 });
 pg.on('error', (error) => console.error('PostgreSQL:', error.message));
+
+export async function transaccion<T>(trabajo: (cliente: PoolClient) => Promise<T>): Promise<T> {
+  const cliente = await pg.connect();
+  let descartar = false;
+  try {
+    await cliente.query('BEGIN');
+    const resultado = await trabajo(cliente);
+    await cliente.query('COMMIT');
+    return resultado;
+  } catch (error) {
+    try {
+      await cliente.query('ROLLBACK');
+    } catch {
+      descartar = true;
+    }
+    throw error;
+  } finally {
+    cliente.release(descartar);
+  }
+}
 
 const usuarioMongo = encodeURIComponent(env.MONGO_USER || 'admin');
 const claveMongo = encodeURIComponent(env.MONGO_PASSWORD || 'admin123');
