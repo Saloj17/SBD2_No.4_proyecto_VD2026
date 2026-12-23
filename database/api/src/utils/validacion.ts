@@ -20,7 +20,7 @@ function entero(valor: unknown, campo: string, minimo: number): number {
 export const enteroPositivo = (valor: unknown, campo: string) => entero(valor, campo, 1);
 export const enteroNoNegativo = (valor: unknown, campo: string) => entero(valor, campo, 0);
 
-export function texto(valor: unknown, campo: string, maximo: number, admiteVacio = false): string {
+export function texto(valor: unknown, campo: string, maximo = Infinity, admiteVacio = false): string {
   if (typeof valor !== 'string' || valor.length > maximo || (!admiteVacio && !valor.trim())) {
     throw new ErrorHttp(400, campo + ' debe ser un texto válido');
   }

@@ -8,7 +8,7 @@ export async function registrarProducto(cuerpo: unknown) {
   const b = objeto(cuerpo);
   const categoria_id = enteroPositivo(b.categoria_id, 'categoria_id');
   const nombre = texto(b.nombre, 'nombre', 150);
-  const descripcion = b.descripcion === undefined ? '' : texto(b.descripcion, 'descripcion', 10000, true);
+  const descripcion = b.descripcion === undefined ? '' : texto(b.descripcion, 'descripcion', Infinity, true);
   const precio = dinero(b.precio, 'precio');
   const existencias = b.existencias === undefined ? 0 : enteroNoNegativo(b.existencias, 'existencias');
 
@@ -53,7 +53,7 @@ export async function actualizarProducto(id: number, cuerpo: unknown) {
   const valores = [
     b.categoria_id === undefined ? null : enteroPositivo(b.categoria_id, 'categoria_id'),
     b.nombre === undefined ? null : texto(b.nombre, 'nombre', 150),
-    b.descripcion === undefined ? null : texto(b.descripcion, 'descripcion', 10000, true),
+    b.descripcion === undefined ? null : texto(b.descripcion, 'descripcion', Infinity, true),
     b.precio === undefined ? null : dinero(b.precio, 'precio'),
     b.existencias === undefined ? null : enteroNoNegativo(b.existencias, 'existencias'),
     b.activo === undefined ? null : booleano(b.activo, 'activo'),

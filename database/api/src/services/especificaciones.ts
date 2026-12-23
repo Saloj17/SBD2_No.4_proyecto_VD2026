@@ -2,7 +2,7 @@ import type { Filter } from 'mongodb';
 import { especificaciones, pg } from '../db';
 import type { DatosEspecificacion, Especificacion } from '../models/especificacion';
 import { ErrorHttp } from '../utils/errores';
-import { enteroNoNegativo, esObjeto, objeto, paginacion, texto } from '../utils/validacion';
+import { enteroNoNegativo, esObjeto, paginacion, texto } from '../utils/validacion';
 
 export function datosEspecificacionesValidos(valor: unknown): valor is DatosEspecificacion {
   return esObjeto(valor) && esObjeto(valor.especificaciones)
@@ -43,10 +43,10 @@ export async function listarEspecificaciones(query: Record<string, unknown>) {
     filtro['especificaciones.garantia_meses'] = enteroNoNegativo(query.garantia_meses, 'garantia_meses');
   }
   if (query.conectividad !== undefined) {
-    filtro['especificaciones.conectividad'] = texto(query.conectividad, 'conectividad', 100);
+    filtro['especificaciones.conectividad'] = texto(query.conectividad, 'conectividad');
   }
   if (query.color !== undefined) {
-    filtro.variantes = { $elemMatch: { color: texto(query.color, 'color', 100) } };
+    filtro.variantes = { $elemMatch: { color: texto(query.color, 'color') } };
   }
   const proyeccion = query.color === undefined
     ? { _id: 0 }

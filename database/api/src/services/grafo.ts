@@ -9,7 +9,8 @@ const archivo = path.join(__dirname, '../../../neo4j/consultas.cypher');
 const consultas: Record<string, string> = {};
 for (const [, nombre, cypher] of fs.readFileSync(archivo, 'utf8')
   .matchAll(/^\/\/ @(\w+).*\r?\n([\s\S]*?);[ \t]*\r?$/gm)) {
-  consultas[nombre] = cypher;
+  // Limita las consultas del archivo original a los nodos administrados por el proyecto.
+  consultas[nombre] = cypher.replace(/:(Cliente|Categoria|Producto|Pedido|Pago)\b/g, ':$1:SBD2');
 }
 
 async function ejecutar(cypher: string, params: Record<string, unknown> = {}) {
@@ -22,7 +23,7 @@ async function consultarCliente(nombre: string, id: number, limite?: number) {
   if (limite !== undefined) params.limite = neo4j.int(limite);
   const filas = await ejecutar(consultas[nombre], params);
   if (!filas.length) {
-    const existe = await ejecutar('MATCH (c:Cliente {cliente_id: $id}) RETURN c.cliente_id AS id', { id: neo4j.int(id) });
+    const existe = await ejecutar('MATCH (c:Cliente:SBD2 {cliente_id: $id}) RETURN c.cliente_id AS id', { id: neo4j.int(id) });
     if (!existe.length) {
       throw new ErrorHttp(404, 'Cliente no encontrado en el grafo (¿falta POST /sincronizacion?)');
     }
