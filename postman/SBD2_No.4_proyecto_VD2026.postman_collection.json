@@ -1,0 +1,3179 @@
+{
+  "info": {
+    "name": "SBD2_No.4_proyecto_VD2026",
+    "description": "Demostración de la API y los tres motores. Importar la colección, revisar baseUrl en sus variables y ejecutar las carpetas en orden. Requiere los datos iniciales cargados. Crea un cliente, dos productos, un pedido y tres pagos de prueba. Los identificadores se guardan automáticamente en las variables de la colección.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Inicio y datos originales",
+      "description": "Comprueba la carga inicial y establece los conteos de referencia. La primera sincronización habilita las consultas de los modelos derivados.",
+      "item": [
+        {
+          "name": "Salud de la API e iniciar demostración",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "salud"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"marcaPrueba\", String(Date.now()));",
+                  "[\"clienteId\", \"productoId\", \"productoPendienteId\", \"pedidoId\", \"pagoId\", \"pagoPendienteId\", \"pagoFinalId\", \"conteosIniciales\", \"conteosRegistrados\"].forEach(function (key) {",
+                  "    pm.collectionVariables.set(key, \"\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"API disponible\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"OK\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Cliente original",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteOriginal}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteOriginal}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cliente del CSV\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.cliente_id).to.eql(Number(pm.collectionVariables.get(\"clienteOriginal\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Producto original",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoOriginal}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoOriginal}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Producto del CSV\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoOriginal\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Especificaciones originales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoOriginal}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoOriginal}}",
+                "especificaciones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Identificador compartido y especificaciones\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoOriginal\")));",
+                  "    pm.expect(data.especificaciones).to.be.an(\"object\");",
+                  "    pm.expect(data.variantes).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Pedido original",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoOriginal}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoOriginal}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Detalles y pagos relacionales\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoOriginal\")));",
+                  "    pm.expect(data.detalles).to.be.an(\"array\").with.lengthOf(3);",
+                  "    pm.expect(data.pagos).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Pago original",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pagos/{{pagoOriginal}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos",
+                "{{pagoOriginal}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pago del CSV\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pago_id).to.eql(Number(pm.collectionVariables.get(\"pagoOriginal\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sincronización de referencia",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sincronizacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sincronizacion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Los tres motores coinciden\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.postgres.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.mongodb.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.neo4j.estado).to.eql(\"OK\");",
+                  "    const r = data.postgres.registros;",
+                  "    pm.expect(data.mongodb.registros).to.eql(r.pedidos);",
+                  "    pm.expect(data.neo4j.nodos).to.deep.equal({",
+                  "        Categoria: r.categorias, Cliente: r.clientes, Producto: r.productos,",
+                  "        Pedido: r.pedidos, Pago: r.pagos",
+                  "    });",
+                  "    pm.expect(data.neo4j.relaciones).to.deep.equal({",
+                  "        REALIZA: r.pedidos, CONTIENE: r.detalles,",
+                  "        PERTENECE_A: r.productos, TIENE_PAGO: r.pagos",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Guardar conteos de referencia\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set(\"conteosIniciales\", JSON.stringify(data.postgres.registros));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Orden original consolidada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas/{{pedidoOriginal}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas",
+                "{{pedidoOriginal}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Documento embebido original\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoOriginal\")));",
+                  "    pm.expect(data.cliente).to.be.an(\"object\");",
+                  "    pm.expect(data.productos).to.be.an(\"array\").with.lengthOf(3);",
+                  "    pm.expect(data.pagos).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Clientes",
+      "description": "Registra un cliente sintético con correo único por ejecución y conserva su identificador para los pedidos.",
+      "item": [
+        {
+          "name": "Registrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Cliente Postman\",\n  \"apellidos\": \"Demostracion\",\n  \"correo\": \"postman.{{marcaPrueba}}@example.test\",\n  \"telefono\": \"55550000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Cliente creado y guardar ID\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.cliente_id).to.be.a(\"number\");",
+                  "    pm.expect(data.estado).to.eql(\"ACTIVO\");",
+                  "    pm.expect(data.correo).to.eql(\"postman.\" + pm.collectionVariables.get(\"marcaPrueba\") + \"@example.test\");",
+                  "    pm.collectionVariables.set(\"clienteId\", String(data.cliente_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes?pagina=1&limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Listado paginado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar cliente registrado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cliente persistido\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.cliente_id).to.eql(Number(pm.collectionVariables.get(\"clienteId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rechazar correo duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Cliente Postman\",\n  \"apellidos\": \"Demostracion\",\n  \"correo\": \"postman.{{marcaPrueba}}@example.test\",\n  \"telefono\": \"55550000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Conflicto de correo\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Productos y especificaciones",
+      "description": "Prueba la escritura PostgreSQL-MongoDB y la recuperación de una especificación pendiente.",
+      "item": [
+        {
+          "name": "Registrar producto con especificaciones",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria_id\": {{categoriaId}},\n  \"nombre\": \"Producto Postman {{marcaPrueba}}\",\n  \"descripcion\": \"Producto de demostración\",\n  \"precio\": 25.5,\n  \"existencias\": 10,\n  \"especificaciones\": {\n    \"garantia_meses\": 12,\n    \"conectividad\": \"USB-A\"\n  },\n  \"variantes\": [\n    {\n      \"color\": \"Negro\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Producto y documento creados\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto.producto_id).to.be.a(\"number\");",
+                  "    pm.expect(Number(data.producto.precio)).to.eql(25.5);",
+                  "    pm.expect(data.producto.existencias).to.eql(10);",
+                  "    pm.expect(data.especificaciones.conectividad).to.eql(\"USB-A\");",
+                  "    pm.expect(data.variantes[0].color).to.eql(\"Negro\");",
+                  "    pm.collectionVariables.set(\"productoId\", String(data.producto.producto_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos?pagina=1&limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Listado paginado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar producto creado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Registro relacional\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    pm.expect(Number(data.precio)).to.eql(25.5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar documento del producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "especificaciones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Mismo ID en MongoDB\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    pm.expect(data.variantes[0].color).to.eql(\"Negro\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Registrar producto con especificaciones pendientes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "description": "Demuestra el reintento de un documento pendiente. La indisponibilidad real de MongoDB se verifica aparte deteniendo el motor de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria_id\": {{categoriaId}},\n  \"nombre\": \"Accesorio Postman {{marcaPrueba}}\",\n  \"precio\": 9,\n  \"existencias\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Producto conservado y aviso de reintento\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto.producto_id).to.be.a(\"number\");",
+                  "    pm.expect(data.aviso).to.be.a(\"string\");",
+                  "    pm.expect(data.reintentar).to.eql(\"PUT /productos/\" + data.producto.producto_id + \"/especificaciones\");",
+                  "    pm.collectionVariables.set(\"productoPendienteId\", String(data.producto.producto_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar documento todavía pendiente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoPendienteId}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoPendienteId}}",
+                "especificaciones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Documento aún ausente\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Completar especificaciones",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoPendienteId}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoPendienteId}}",
+                "especificaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"especificaciones\": {\n    \"material\": \"Plastico\"\n  },\n  \"variantes\": [\n    {\n      \"color\": \"Blanco\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Upsert del mismo identificador\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoPendienteId\")));",
+                  "    pm.expect(data.especificaciones.material).to.eql(\"Plastico\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Repetir actualización de especificaciones",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoPendienteId}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoPendienteId}}",
+                "especificaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"especificaciones\": {\n    \"material\": \"Plastico\"\n  },\n  \"variantes\": [\n    {\n      \"color\": \"Blanco\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Upsert del mismo identificador\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoPendienteId\")));",
+                  "    pm.expect(data.especificaciones.material).to.eql(\"Plastico\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Pedidos",
+      "description": "Registra dos líneas de productos, comprueba precios históricos y existencias, y prueba un pedido que debe fallar.",
+      "item": [
+        {
+          "name": "Registrar pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": {{clienteId}},\n  \"detalles\": [\n    {\n      \"producto_id\": {{productoId}},\n      \"cantidad\": 2\n    },\n    {\n      \"producto_id\": {{productoPendienteId}},\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Pedido transaccional por 60.00\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pedido_id).to.be.a(\"number\");",
+                  "    pm.expect(data.estado).to.eql(\"PENDIENTE\");",
+                  "    pm.expect(Number(data.total)).to.eql(60);",
+                  "    pm.expect(data.detalles).to.have.lengthOf(2);",
+                  "    const a = data.detalles.find(d => d.producto_id === Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    const b = data.detalles.find(d => d.producto_id === Number(pm.collectionVariables.get(\"productoPendienteId\")));",
+                  "    pm.expect([a.cantidad, Number(a.precio_unitario), Number(a.subtotal)]).to.deep.equal([2, 25.5, 51]);",
+                  "    pm.expect([b.cantidad, Number(b.precio_unitario), Number(b.subtotal)]).to.deep.equal([1, 9, 9]);",
+                  "    pm.collectionVariables.set(\"pedidoId\", String(data.pedido_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar pedidos del cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos?cliente_id={{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "{{clienteId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Un pedido asociado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(1);",
+                  "    pm.expect(data[0].pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar existencias del producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Stock descontado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.existencias).to.eql(8);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar existencias del accesorio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoPendienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoPendienteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Stock descontado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.existencias).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rechazar pedido con stock insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": {{clienteId}},\n  \"detalles\": [\n    {\n      \"producto_id\": {{productoId}},\n      \"cantidad\": 1\n    },\n    {\n      \"producto_id\": {{productoPendienteId}},\n      \"cantidad\": 999999\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Conflicto de existencias\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.include(\"Existencias insuficientes\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Comprobar rollback de existencias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El intento fallido no descontó stock\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.existencias).to.eql(8);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Comprobar rollback de pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos?cliente_id={{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "{{clienteId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Sin pedido parcial\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rechazar detalles duplicados",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": {{clienteId}},\n  \"detalles\": [\n    {\n      \"producto_id\": {{productoId}},\n      \"cantidad\": 1\n    },\n    {\n      \"producto_id\": {{productoId}},\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Un producto por detalle\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Pagos",
+      "description": "Registra varios pagos asociados al mismo pedido, aprueba uno pendiente y controla el límite de pagos aprobados.",
+      "item": [
+        {
+          "name": "Registrar primer pago aprobado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedidoId}},\n  \"metodo_pago\": \"TARJETA\",\n  \"monto\": 20,\n  \"estado\": \"APROBADO\",\n  \"referencia\": \"POSTMAN-{{marcaPrueba}}-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Pago aprobado de 20.00\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "    pm.expect(Number(data.monto)).to.eql(20);",
+                  "    pm.expect(data.estado).to.eql(\"APROBADO\");",
+                  "    pm.collectionVariables.set(\"pagoId\", String(data.pago_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Registrar pago pendiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedidoId}},\n  \"metodo_pago\": \"TRANSFERENCIA\",\n  \"monto\": 25,\n  \"estado\": \"PENDIENTE\",\n  \"referencia\": \"POSTMAN-{{marcaPrueba}}-2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Pago pendiente de 25.00\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(Number(data.monto)).to.eql(25);",
+                  "    pm.expect(data.estado).to.eql(\"PENDIENTE\");",
+                  "    pm.collectionVariables.set(\"pagoPendienteId\", String(data.pago_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Aprobar pago pendiente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos/{{pagoPendienteId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos",
+                "{{pagoPendienteId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Estado aprobado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"APROBADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Registrar último pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedidoId}},\n  \"metodo_pago\": \"EFECTIVO\",\n  \"monto\": 15,\n  \"estado\": \"APROBADO\",\n  \"referencia\": \"POSTMAN-{{marcaPrueba}}-3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Pago final de 15.00\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(Number(data.monto)).to.eql(15);",
+                  "    pm.expect(data.estado).to.eql(\"APROBADO\");",
+                  "    pm.collectionVariables.set(\"pagoFinalId\", String(data.pago_id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rechazar pago superior al total",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedidoId}},\n  \"metodo_pago\": \"EFECTIVO\",\n  \"monto\": 1,\n  \"estado\": \"APROBADO\",\n  \"referencia\": \"POSTMAN-{{marcaPrueba}}-4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Control de monto acumulado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.include(\"superarían el total\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rechazar referencia duplicada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedido_id\": {{pedidoId}},\n  \"metodo_pago\": \"EFECTIVO\",\n  \"monto\": 1,\n  \"estado\": \"PENDIENTE\",\n  \"referencia\": \"POSTMAN-{{marcaPrueba}}-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Referencia única\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar pago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pagos/{{pagoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos",
+                "{{pagoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pago asociado al pedido\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pago_id).to.eql(Number(pm.collectionVariables.get(\"pagoId\")));",
+                  "    pm.expect(data.pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar pagos del pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pagos?pedido_id={{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos"
+              ],
+              "query": [
+                {
+                  "key": "pedido_id",
+                  "value": "{{pedidoId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Tres pagos aprobados por 60.00\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(3);",
+                  "    pm.expect(data.every(p => p.estado === \"APROBADO\")).to.eql(true);",
+                  "    pm.expect(data.reduce((total, p) => total + Number(p.monto), 0)).to.eql(60);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar pedido detallado antes de confirmarlo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pago independiente del estado del pedido\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"PENDIENTE\");",
+                  "    pm.expect(Number(data.total)).to.eql(60);",
+                  "    pm.expect(data.detalles).to.have.lengthOf(2);",
+                  "    pm.expect(data.pagos).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Confirmar pedido manualmente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CONFIRMADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pedido confirmado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"CONFIRMADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Sincronización del registro",
+      "description": "Proyecta los clientes, productos, pedidos y pagos recién registrados desde PostgreSQL hacia MongoDB y Neo4j.",
+      "item": [
+        {
+          "name": "Sincronizar los datos registrados",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sincronizacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sincronizacion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Conteos de los tres motores\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.postgres.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.mongodb.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.neo4j.estado).to.eql(\"OK\");",
+                  "    const r = data.postgres.registros;",
+                  "    pm.expect(data.mongodb.registros).to.eql(r.pedidos);",
+                  "    pm.expect(data.neo4j.nodos).to.deep.equal({",
+                  "        Categoria: r.categorias, Cliente: r.clientes, Producto: r.productos,",
+                  "        Pedido: r.pedidos, Pago: r.pagos",
+                  "    });",
+                  "    pm.expect(data.neo4j.relaciones).to.deep.equal({",
+                  "        REALIZA: r.pedidos, CONTIENE: r.detalles,",
+                  "        PERTENECE_A: r.productos, TIENE_PAGO: r.pagos",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Entidades nuevas incorporadas\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const inicial = JSON.parse(pm.collectionVariables.get(\"conteosIniciales\"));",
+                  "    const r = data.postgres.registros;",
+                  "    pm.expect(r.clientes).to.eql(inicial.clientes + 1);",
+                  "    pm.expect(r.productos).to.eql(inicial.productos + 2);",
+                  "    pm.expect(r.pedidos).to.eql(inicial.pedidos + 1);",
+                  "    pm.expect(r.detalles).to.eql(inicial.detalles + 2);",
+                  "    pm.expect(r.pagos).to.eql(inicial.pagos + 3);",
+                  "    pm.collectionVariables.set(\"conteosRegistrados\", JSON.stringify(r));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07. MongoDB - consultas documentales",
+      "description": "Ejemplos de las tres consultas de especificaciones y las tres consultas de órdenes consolidadas. Los documentos contienen arreglos y datos embebidos.",
+      "item": [
+        {
+          "name": "Especificaciones por garantía y conectividad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/especificaciones?garantia_meses=24&conectividad=USB-C&limite=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especificaciones"
+              ],
+              "query": [
+                {
+                  "key": "garantia_meses",
+                  "value": "24"
+                },
+                {
+                  "key": "conectividad",
+                  "value": "USB-C"
+                },
+                {
+                  "key": "limite",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Consulta de datos técnicos embebidos\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.length).to.be.at.least(5);",
+                  "    pm.expect(data.every(d => d.especificaciones.garantia_meses === 24 && d.especificaciones.conectividad === \"USB-C\")).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Especificaciones por variante Azul",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/especificaciones?color=Azul&limite=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especificaciones"
+              ],
+              "query": [
+                {
+                  "key": "color",
+                  "value": "Azul"
+                },
+                {
+                  "key": "limite",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Consulta de arreglos con elemMatch\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "    pm.expect(data.every(d => d.variantes.length === 1 && d.variantes[0].color === \"Azul\")).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Agrupar variantes por color",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/especificaciones/variantes/colores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "especificaciones",
+                "variantes",
+                "colores"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Agregación de variantes\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.some(d => d._id === \"Azul\")).to.eql(true);",
+                  "    pm.expect(data.reduce((sum, d) => sum + d.total, 0)).to.be.at.least(960);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar orden consolidada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas",
+                "{{pedidoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Documento con cliente, productos y pagos\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "    pm.expect(data.cliente.cliente_id).to.eql(Number(pm.collectionVariables.get(\"clienteId\")));",
+                  "    pm.expect(data.estado).to.eql(\"CONFIRMADO\");",
+                  "    pm.expect(data.total).to.eql(60);",
+                  "    pm.expect(data.productos).to.have.lengthOf(2);",
+                  "    pm.expect(data.pagos).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Órdenes por cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas?cliente_id={{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "{{clienteId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cliente embebido\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(1);",
+                  "    pm.expect(data[0].pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Órdenes por producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas",
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Producto en arreglo del pedido\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(1);",
+                  "    pm.expect(data[0].productos.some(p => p.producto_id === Number(pm.collectionVariables.get(\"productoId\")))).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Resumen de pagos por método y estado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas/resumen-pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas",
+                "resumen-pagos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Agregación de todos los pagos\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const r = JSON.parse(pm.collectionVariables.get(\"conteosRegistrados\"));",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "    pm.expect(data.reduce((n, grupo) => n + grupo.cantidad, 0)).to.eql(r.pagos);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08. Neo4j - consultas y recomendaciones",
+      "description": "Ejecuta las seis consultas Cypher existentes. Para recomendaciones se utiliza un cliente con compras históricas.",
+      "item": [
+        {
+          "name": "Pedidos del cliente registrado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/clientes/{{clienteId}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "clientes",
+                "{{clienteId}}",
+                "pedidos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Relaciones REALIZA y CONTIENE\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.cliente_id).to.eql(Number(pm.collectionVariables.get(\"clienteId\")));",
+                  "    pm.expect(data.total_pedidos).to.eql(1);",
+                  "    pm.expect(data.pedidos[0].productos).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Productos más vendidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/productos/mas-vendidos?limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "productos",
+                "mas-vendidos"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Ranking de productos\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(10);",
+                  "    pm.expect(data.every(p => p.unidades > 0)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Categorías con mayor movimiento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/categorias/movimiento?limite=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "categorias",
+                "movimiento"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "12"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Ranking de categorías\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(12);",
+                  "    pm.expect(data.every(c => c.unidades > 0)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Clientes con compras similares",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/clientes/{{clienteOriginal}}/similares?limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "clientes",
+                "{{clienteOriginal}}",
+                "similares"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Similitud de productos\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "    pm.expect(data.every(c => c.productos_en_comun > 0)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Recomendaciones de productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/clientes/{{clienteOriginal}}/recomendaciones?limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "clientes",
+                "{{clienteOriginal}}",
+                "recomendaciones"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Recomendaciones disponibles\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "    pm.expect(data.every(p => p.producto_id > 0 && p.puntaje > 0)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Pedido con productos y pagos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/clientes/{{clienteId}}/pedidos-pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "clientes",
+                "{{clienteId}}",
+                "pedidos-pagos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Relaciones con pagos y total aprobado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.total_pedidos).to.eql(1);",
+                  "    const p = data.pedidos[0];",
+                  "    pm.expect(p.pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "    pm.expect(p.productos).to.have.lengthOf(2);",
+                  "    pm.expect(p.pagos).to.have.lengthOf(3);",
+                  "    pm.expect(p.total_pagado).to.eql(60);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09. Modificaciones y desactivaciones",
+      "description": "Actualiza información, modifica las especificaciones y desactiva solamente entidades de demostración. Su historial transaccional se conserva.",
+      "item": [
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"55551111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Teléfono actualizado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.telefono).to.eql(\"55551111\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar precio y nombre de producto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Producto Postman actualizado {{marcaPrueba}}\",\n  \"precio\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Precio actual de 30.00\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(Number(data.precio)).to.eql(30);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Actualizar especificaciones propias de MongoDB",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "especificaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"especificaciones\": {\n    \"garantia_meses\": 12,\n    \"conectividad\": \"USB-C\"\n  },\n  \"variantes\": [\n    {\n      \"color\": \"Verde\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Variante actualizada\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.variantes[0].color).to.eql(\"Verde\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Avanzar el estado del pedido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_PREPARACION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Estado EN_PREPARACION\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"EN_PREPARACION\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Desactivar accesorio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoPendienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoPendienteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar accesorio desactivado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoPendienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoPendienteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Desactivación lógica\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.activo).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Desactivar cliente de demostración",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar cliente desactivado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cliente e historial conservados\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"INACTIVO\");",
+                  "    pm.expect(data.telefono).to.eql(\"55551111\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Rechazar compra de cliente inactivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": {{clienteId}},\n  \"detalles\": [\n    {\n      \"producto_id\": {{productoId}},\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Cliente inactivo\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar precio histórico del pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Precio histórico conservado\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.estado).to.eql(\"EN_PREPARACION\");",
+                  "    pm.expect(Number(data.total)).to.eql(60);",
+                  "    const p = data.detalles.find(d => d.producto_id === Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    pm.expect(Number(p.precio_unitario)).to.eql(25.5);",
+                  "    pm.expect(data.pagos).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Sincronización final",
+      "description": "Compara conteos después de modificar información y repetir la sincronización. Verifica que las proyecciones se actualizan y las especificaciones permanecen.",
+      "item": [
+        {
+          "name": "Sincronizar cambios",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sincronizacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sincronizacion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Consistencia entre motores\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.postgres.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.mongodb.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.neo4j.estado).to.eql(\"OK\");",
+                  "    const r = data.postgres.registros;",
+                  "    pm.expect(data.mongodb.registros).to.eql(r.pedidos);",
+                  "    pm.expect(data.neo4j.nodos).to.deep.equal({",
+                  "        Categoria: r.categorias, Cliente: r.clientes, Producto: r.productos,",
+                  "        Pedido: r.pedidos, Pago: r.pagos",
+                  "    });",
+                  "    pm.expect(data.neo4j.relaciones).to.deep.equal({",
+                  "        REALIZA: r.pedidos, CONTIENE: r.detalles,",
+                  "        PERTENECE_A: r.productos, TIENE_PAGO: r.pagos",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Mismos conteos tras modificaciones\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.postgres.registros).to.deep.equal(JSON.parse(pm.collectionVariables.get(\"conteosRegistrados\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Repetir sincronización sin duplicados",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sincronizacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sincronizacion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Consistencia entre motores\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.postgres.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.mongodb.estado).to.eql(\"OK\");",
+                  "    pm.expect(data.neo4j.estado).to.eql(\"OK\");",
+                  "    const r = data.postgres.registros;",
+                  "    pm.expect(data.mongodb.registros).to.eql(r.pedidos);",
+                  "    pm.expect(data.neo4j.nodos).to.deep.equal({",
+                  "        Categoria: r.categorias, Cliente: r.clientes, Producto: r.productos,",
+                  "        Pedido: r.pedidos, Pago: r.pagos",
+                  "    });",
+                  "    pm.expect(data.neo4j.relaciones).to.deep.equal({",
+                  "        REALIZA: r.pedidos, CONTIENE: r.detalles,",
+                  "        PERTENECE_A: r.productos, TIENE_PAGO: r.pagos",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Mismos conteos tras modificaciones\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.postgres.registros).to.deep.equal(JSON.parse(pm.collectionVariables.get(\"conteosRegistrados\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar orden consolidada actualizada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas",
+                "{{pedidoId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cambios relacionales reflejados en MongoDB\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.cliente.telefono).to.eql(\"55551111\");",
+                  "    pm.expect(data.cliente.estado).to.eql(\"INACTIVO\");",
+                  "    pm.expect(data.estado).to.eql(\"EN_PREPARACION\");",
+                  "    pm.expect(data.total).to.eql(60);",
+                  "    const a = data.productos.find(p => p.producto_id === Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    const b = data.productos.find(p => p.producto_id === Number(pm.collectionVariables.get(\"productoPendienteId\")));",
+                  "    pm.expect(a.nombre).to.eql(\"Producto Postman actualizado \" + pm.collectionVariables.get(\"marcaPrueba\"));",
+                  "    pm.expect(a.precio_actual).to.eql(30);",
+                  "    pm.expect(a.precio_unitario).to.eql(25.5);",
+                  "    pm.expect(b.activo).to.eql(false);",
+                  "    pm.expect(data.pagos).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar grafo actualizado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grafo/clientes/{{clienteId}}/pedidos-pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grafo",
+                "clientes",
+                "{{clienteId}}",
+                "pedidos-pagos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cambios relacionales reflejados en Neo4j\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.total_pedidos).to.eql(1);",
+                  "    const p = data.pedidos[0];",
+                  "    pm.expect(p.estado).to.eql(\"EN_PREPARACION\");",
+                  "    pm.expect(p.total_pagado).to.eql(60);",
+                  "    const a = p.productos.find(pr => pr.producto_id === Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    pm.expect(a.nombre).to.eql(\"Producto Postman actualizado \" + pm.collectionVariables.get(\"marcaPrueba\"));",
+                  "    pm.expect(a.precio_unitario).to.eql(25.5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Comprobar especificaciones conservadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/especificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "especificaciones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Sincronización preserva información documental propia\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.producto_id).to.eql(Number(pm.collectionVariables.get(\"productoId\")));",
+                  "    pm.expect(data.especificaciones.conectividad).to.eql(\"USB-C\");",
+                  "    pm.expect(data.variantes).to.have.lengthOf(1);",
+                  "    pm.expect(data.variantes[0].color).to.eql(\"Verde\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Comprobar que no se duplicó el pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ordenes-consolidadas?cliente_id={{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ordenes-consolidadas"
+              ],
+              "query": [
+                {
+                  "key": "cliente_id",
+                  "value": "{{clienteId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Una sola orden consolidada\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.lengthOf(1);",
+                  "    pm.expect(data[0].pedido_id).to.eql(Number(pm.collectionVariables.get(\"pedidoId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "categoriaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "clienteOriginal",
+      "value": "1273",
+      "type": "string"
+    },
+    {
+      "key": "productoOriginal",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pedidoOriginal",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pagoOriginal",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "marcaPrueba",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clienteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productoPendienteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pedidoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pagoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pagoPendienteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pagoFinalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "conteosIniciales",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "conteosRegistrados",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
