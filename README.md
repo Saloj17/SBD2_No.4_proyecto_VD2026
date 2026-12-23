@@ -36,7 +36,7 @@
 3. Para recargar y verificar PostgreSQL manualmente en cualquier momento:
 
    ```bash
-   ./database/postgres/load_and_verify.sh
+   ./database/postgres/carga_masiva.sh
    ```
 
 # Mongo
