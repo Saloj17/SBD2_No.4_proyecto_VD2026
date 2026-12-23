@@ -152,6 +152,6 @@ Dentro de la carpeta `postman` está el archivo para importar en Postman:
 
 En la pestaña Variables de la colección se verifica que `baseUrl` tenga la dirección de la API. Por defecto es `http://localhost:3000`. Para hacer las pruebas, las bases deben estar levantadas y con la carga inicial terminada.
 
-Se ejecuta la colección desde el Runner en el orden de las carpetas 01 a 10. Los IDs se guardan en las variables de la colección para utilizarlos en las siguientes peticiones. Las pruebas revisan las respuestas y los conteos de la sincronización.
+Se ejecuta la colección desde el Runner en el orden de las carpetas 01 a 09. Los IDs se guardan en las variables de la colección para utilizarlos en las siguientes peticiones. Las pruebas revisan los códigos de respuesta y algunos valores, como los totales y los conteos de la sincronización.
 
-Durante el recorrido se registra un cliente, dos productos, un pedido y tres pagos con datos de prueba únicos. También se comprueba la sincronización, las consultas de los tres motores y los cambios de información. Al final se desactiva el cliente de prueba y uno de los productos, conservando sus pedidos. La colección se puede volver a ejecutar en un entorno de pruebas.
+Durante el recorrido se registra un cliente, dos productos, un pedido y dos pagos con datos de prueba únicos. También se comprueba la sincronización, las consultas de los tres motores y los cambios de información. Al final se desactiva el cliente de prueba y uno de los productos, conservando sus pedidos. La colección se puede volver a ejecutar en un entorno de pruebas.
