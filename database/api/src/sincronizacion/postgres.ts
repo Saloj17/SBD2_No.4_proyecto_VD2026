@@ -1,9 +1,9 @@
-const { pg } = require('../db');
+import { pg } from '../db';
+import type { Categoria } from '../models/producto';
+import type { ClienteReplicado, DatosSincronizacion, DetalleReplicado, PagoReplicado, PedidoReplicado, ProductoReplicado } from '../models/sincronizacion';
 
-// Fechas como texto ISO local (sin zona horaria) y NUMERIC como float8:
-// así llegan a Node como string y number, listos para MongoDB y Neo4j.
-const FECHA = (col) => `to_char(${col}, 'YYYY-MM-DD"T"HH24:MI:SS')`;
-
+// Se conserva la representación original: fechas locales ISO y valores NUMERIC como números.
+const FECHA = (col: string) => `to_char(${col}, 'YYYY-MM-DD"T"HH24:MI:SS')`;
 const consultas = {
   categorias: 'SELECT categoria_id, nombre, descripcion, activa FROM categorias ORDER BY categoria_id',
   clientes: `SELECT cliente_id, nombres, apellidos, correo, telefono,
@@ -23,24 +23,25 @@ const consultas = {
           FROM pagos ORDER BY pago_id`,
 };
 
-// Lee todas las entidades dentro de una sola transacción REPEATABLE READ,
-// para que las seis consultas vean la misma "foto" de la base de datos.
-async function leerPostgres() {
+export async function leerPostgres(): Promise<DatosSincronizacion> {
   const cliente = await pg.connect();
   try {
+    // Las seis consultas comparten una misma instantánea de las entidades.
     await cliente.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-    const datos = {};
-    for (const [nombre, sql] of Object.entries(consultas)) {
-      datos[nombre] = (await cliente.query(sql)).rows;
-    }
+    const datos: DatosSincronizacion = {
+      categorias: (await cliente.query<Categoria>(consultas.categorias)).rows,
+      clientes: (await cliente.query<ClienteReplicado>(consultas.clientes)).rows,
+      productos: (await cliente.query<ProductoReplicado>(consultas.productos)).rows,
+      pedidos: (await cliente.query<PedidoReplicado>(consultas.pedidos)).rows,
+      detalles: (await cliente.query<DetalleReplicado>(consultas.detalles)).rows,
+      pagos: (await cliente.query<PagoReplicado>(consultas.pagos)).rows,
+    };
     await cliente.query('COMMIT');
     return datos;
-  } catch (e) {
+  } catch (error) {
     await cliente.query('ROLLBACK').catch(() => {});
-    throw e;
+    throw error;
   } finally {
     cliente.release();
   }
 }
-
-module.exports = { leerPostgres };
