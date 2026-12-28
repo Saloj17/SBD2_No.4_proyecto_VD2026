@@ -3,6 +3,7 @@
 
 # Node / API dependencies and logs
 node_modules/
+database/api/dist/
 npm-debug.log*
 *.log
 
